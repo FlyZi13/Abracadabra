@@ -10,7 +10,7 @@ Wizard::Wizard() {
 }
 
 Wizard::Wizard(string name, unsigned int lvl) {
-    this->name = std::move(name);
+    this->name = move(name);
     for (size_t i = 0; i < lvl - 1; i++) {
         LvlUp();
     }
@@ -18,7 +18,7 @@ Wizard::Wizard(string name, unsigned int lvl) {
 }
 
 void Wizard::Create() {
-    cout << "Вы создали Мага\nЗадайте имя игрока\n";
+    cout << "Вы создали Мага\nЗадайте имя игрока: ";
     cin >> name;
 
     GetInfo();
@@ -47,5 +47,8 @@ void Wizard::Recalculate() {
 }
 
 Wizard::~Wizard() {
+}
+
+void Wizard::SayDeath() {
     cout << name << " испускает дух\n";
 }

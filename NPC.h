@@ -3,9 +3,12 @@
 
 #include <memory>
 #include <string>
+
+using namespace std;
+
 class NPC {
 protected:
-    std::string name {"npc"};
+    string name {"npc"};
     unsigned int damage {2};
     unsigned int health {10};
     short lvl = 1;
@@ -20,14 +23,15 @@ public:
     void SetHealth(unsigned int health);
     virtual void GetInfo();
     virtual void Create();
+    virtual void SayDeath();
     void LvlUp();
     void Recalculate();
 
-    friend void takeDamage(std::unique_ptr<NPC> npc, unsigned int damage);
+    friend void takeDamage(unique_ptr<NPC> npc, unsigned int damage);
 
-    virtual ~NPC() = default;
+    virtual ~NPC();
 };
 
-void takeDamage(std::unique_ptr<NPC> npc, unsigned int damage);
+void takeDamage(unique_ptr<NPC> npc, unsigned int damage);
 
 #endif //ABRACADABRA_NPC_H

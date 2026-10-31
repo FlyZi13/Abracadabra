@@ -10,7 +10,7 @@ Warrior::Warrior() {
 }
 
 Warrior::Warrior(string name, unsigned int lvl) {
-    this->name = std::move(name);
+    this->name = move(name);
     for (size_t i = 0; i < lvl - 1; i++) {
         LvlUp();
     }
@@ -18,7 +18,7 @@ Warrior::Warrior(string name, unsigned int lvl) {
 }
 
 void Warrior::Create() {
-    cout << "Вы создали война\nЗадайте имя игрока\n";
+    cout << "Вы создали война\nЗадайте имя игрока: ";
     cin >> name;
 
     GetInfo();
@@ -47,5 +47,8 @@ void Warrior::Recalculate() {
 }
 
 Warrior::~Warrior() {
+}
+
+void Warrior::SayDeath() {
     cout << name << " пал смертью храбрых\n";
 }

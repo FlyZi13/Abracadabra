@@ -1,2 +1,1 @@
-
 #include "Spell.h"

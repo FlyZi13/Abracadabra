@@ -6,18 +6,20 @@
 #include <string>
 #include <vector>
 
+using namespace std;
 
 class Wizard : virtual public NPC {
 protected:
     short intellect {29};
-    std::vector<Spell> spells;
+    vector<Spell> spells;
 
 public:
     Wizard();
-    Wizard(std::string name, unsigned int lvl = 1);
+    Wizard(string name, unsigned int lvl = 1);
 
     void Create() override;
     void GetInfo() override;
+    void SayDeath() override;
     void LearnSpell();
     void Recalculate();
 

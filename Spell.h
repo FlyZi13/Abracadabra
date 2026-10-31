@@ -3,8 +3,10 @@
 
 #include <string>
 
+using namespace std;
+
 struct Spell {
-    std::string name {"spell"};
+    string name {"spell"};
     unsigned int damage {1};
 };
 

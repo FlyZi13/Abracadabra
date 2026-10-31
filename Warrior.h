@@ -6,17 +6,20 @@
 #include <string>
 #include <vector>
 
+using namespace std;
+
 class Warrior : virtual public NPC {
 protected:
     short strenght {21};
-    std::vector<Weapon> weapons;
+    vector<Weapon> weapons;
 
 public:
     Warrior();
-    Warrior(std::string name, unsigned int lvl = 1);
+    Warrior(string name, unsigned int lvl = 1);
 
     void Create() override;
     void GetInfo() override;
+    void SayDeath() override;
     void GetWeapon();
     void Recalculate();
 

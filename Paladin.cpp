@@ -1,5 +1,4 @@
 #include "Paladin.h"
-
 #include <iostream>
 
 using namespace std;
@@ -12,7 +11,7 @@ Paladin::Paladin() {
 }
 
 void Paladin::Create() {
-    cout << "Вы создали Паладина\nЗадайте имя игрока\n";
+    cout << "Вы создали Паладина\nЗадайте имя игрока: ";
     cin >> name;
 
     GetInfo();
@@ -27,5 +26,8 @@ void Paladin::GetInfo() {
 }
 
 Paladin::~Paladin() {
+}
+
+void Paladin::SayDeath() {
     cout << name << " отправляется к праотцам\n";
 }

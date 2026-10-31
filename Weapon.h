@@ -3,8 +3,10 @@
 
 #include <string>
 
+using namespace std;
+
 struct Weapon {
-    std::string name {"weapon"};
+    string name {"weapon"};
     unsigned int damage {1};
 };
 

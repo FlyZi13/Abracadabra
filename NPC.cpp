@@ -3,6 +3,12 @@
 
 using namespace std;
 
+NPC::~NPC() = default;
+
+void NPC::SayDeath() {
+    cout << name << " погибает\n";
+}
+
 unsigned int NPC::GetDamage()   // геттер
 {
     return damage;
@@ -46,5 +52,6 @@ void takeDamage(unique_ptr<NPC> npc, unsigned int damage) {
     npc->health -= damage;
     cout << "Вы получили " << damage << " единиц урона" << endl;
     cout << "Текущее здоровье = " << npc->health << endl;
+    npc->SayDeath();
 }
 

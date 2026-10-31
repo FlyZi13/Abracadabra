@@ -2,16 +2,17 @@
 #define ABRACADABRA_PLAYER_H
 
 #include "NPC.h"
-
 #include <memory>
+
+using namespace std;
 
 class Player {
 private:
-    std::unique_ptr<NPC> currentCharacter {nullptr};
+    unique_ptr<NPC> currentCharacter {nullptr};
 
 public:
-    void Create(std::unique_ptr<NPC> character);
-    std::unique_ptr<NPC> GetCharacter();
+    void Create(unique_ptr<NPC> character);
+    unique_ptr<NPC> GetCharacter();
     void GetInfo();
 };
 
