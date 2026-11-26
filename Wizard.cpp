@@ -52,3 +52,14 @@ Wizard::~Wizard() {
 void Wizard::SayDeath() {
     cout << name << " испускает дух\n";
 }
+
+const char* Wizard::GetClassName() const {
+    return "Wizard";
+}
+
+void Wizard::SetEquipmentQuality(WeaponQuality quality) {
+    if (spells.empty())
+        LearnSpell();
+    spells.front().quality = quality;
+    NPC::SetEquipmentQuality(quality);
+}

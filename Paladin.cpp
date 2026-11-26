@@ -1,4 +1,5 @@
 #include "Paladin.h"
+#include <utility>
 #include <iostream>
 
 using namespace std;
@@ -8,6 +9,10 @@ Paladin::Paladin() {
     strenght = 19;
     health = 25;
     damage = 25;
+}
+
+Paladin::Paladin(string name) : Paladin() {
+    this->name = move(name);
 }
 
 void Paladin::Create() {
@@ -30,4 +35,18 @@ Paladin::~Paladin() {
 
 void Paladin::SayDeath() {
     cout << name << " отправляется к праотцам\n";
+}
+
+const char* Paladin::GetClassName() const {
+    return "Paladin";
+}
+
+void Paladin::SetEquipmentQuality(WeaponQuality quality) {
+    if (weapons.empty())
+        GetWeapon();
+    if (spells.empty())
+        LearnSpell();
+    weapons.front().quality = quality;
+    spells.front().quality = quality;
+    NPC::SetEquipmentQuality(quality);
 }

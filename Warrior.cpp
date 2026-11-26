@@ -52,3 +52,14 @@ Warrior::~Warrior() {
 void Warrior::SayDeath() {
     cout << name << " пал смертью храбрых\n";
 }
+
+const char* Warrior::GetClassName() const {
+    return "Warrior";
+}
+
+void Warrior::SetEquipmentQuality(WeaponQuality quality) {
+    if (weapons.empty())
+        GetWeapon();
+    weapons.front().quality = quality;
+    NPC::SetEquipmentQuality(quality);
+}

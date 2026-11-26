@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <string>
+#include "WeaponQuality.h"
 
 using namespace std;
 
@@ -13,17 +14,24 @@ protected:
     unsigned int health {10};
     short lvl = 1;
     unsigned int armor = 5;
+    WeaponQuality equipmentQuality {WeaponQuality::Common};
 
 private:
     bool isEnemy = true;
 
 public:
-    unsigned int GetDamage();
-    unsigned int GetHealth();
+    unsigned int GetDamage() const;
+    unsigned int GetHealth() const;
+    short GetLevel() const;
+    unsigned int GetArmor() const;
     void SetHealth(unsigned int health);
     virtual void GetInfo();
     virtual void Create();
     virtual void SayDeath();
+    virtual const char* GetClassName() const;
+    const char* GetName() const;
+    virtual void SetEquipmentQuality(WeaponQuality quality);
+    WeaponQuality GetEquipmentQuality() const;
     void LvlUp();
     void Recalculate();
 

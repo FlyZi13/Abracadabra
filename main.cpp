@@ -1,138 +1,140 @@
-#include "Evil.h"
 #include "NPC.h"
-#include "Paladin.h"
+#include "CharacterFactory.h"
 #include "Player.h"
-#include "Warrior.h"
-#include "Wizard.h"
-#include <iostream>
+#include "WeaponQuality.h"
+#include <SFML/Graphics.hpp>
+#include <imgui-SFML.h>
+#include <imgui.h>
 #include <memory>
 
-// enum class хранит ограниченный набор типизированных значений.
-// В отличие от обычного enum значения не преобразуются в int автоматически.
+enum class GameState { MainMenu, CharacterCreation, Story, CharacterInfo, Exit };
 
-enum class CharacterType {
-    Warrior = 1,
-    Wizard,
-    Paladin
-};
+const char* QualityName(WeaponQuality quality)
+{
+    switch (quality)
+    {
+    case WeaponQuality::Common: return "Common";
+    case WeaponQuality::Uncommon: return "Uncommon";
+    case WeaponQuality::Rare: return "Rare";
+    case WeaponQuality::Epic: return "Epic";
+    case WeaponQuality::Legendary: return "Legendary";
+    }
+    return "Unknown";
+}
 
-enum class WeaponQuality {
-    Common = 1,
-    Uncommon,
-    Rare,
-    Epic,
-    Legendary
-};
+int main()
+{
+    sf::RenderWindow window(sf::VideoMode({1000, 700}), "Abracadabra");
+    window.setFramerateLimit(60);
+    if (!ImGui::SFML::Init(window)) return 1;
 
-// Ключевые понятия принципы ООП:
-// 1) Наследование
-// 2) Полиморфизм
-// 3) Абстракция
-// 4) Инкапсуляция (геттер и сеттер)
+    ImGuiIO& io = ImGui::GetIO();
+    io.Fonts->Clear();
+    io.Fonts->AddFontFromFileTTF(
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        18.0f,
+        nullptr,
+        io.Fonts->GetGlyphRangesCyrillic());
+    ImGui::SFML::UpdateFontTexture();
 
-// Модификаторы доступа:
-// public - публичный (Доступен внутри класса, внутри наследника и в основном потоке программы)
-// protected - защищенный (Можно изменять в исходном классе и в наследнике)
-// private - приватный (Доступен только в исходном классе) (Не наследуется)
-
-using namespace std;
-
-int main() {
-    // Warrior *warrior1 = new Warrior("Друг война", 5); // как только создался экземпляр класса, сразу вызвался
-    // конструктор по умолчанию warrior1->GetInfo();     // строка работает с указателями
-    // // delete warrior1;                               // удаляем экземпляр класса, вызывается деструктор
-    // // warrior1 = nullptr;
-    // cout << endl;
-    // Wizard wizard1();
     Player player;
-    cout << "Присядь, путник, у костра и расскажи, кто ты:\n\n";
-    cout << "\t1 - Воин   — мастер ближнего боя, сильный и выносливый.\n";
-    cout << "\t2 - Маг    — повелитель заклинаний с высоким интеллектом.\n";
-    cout << "\t3 - Паладин — защитник, сочетающий силу и магию.\n\n";
-    cout << "Твой выбор: ";
+    GameState currentState = GameState::MainMenu;
+    int selectedClass = 0;
+    const char* classes[] = {"Warrior", "Wizard", "Paladin"};
+    int selectedQuality = 0;
+    const char* qualities[] = {"Common", "Uncommon", "Rare", "Epic", "Legendary"};
+    char heroName[64] = "Hero";
+    sf::Clock clock;
 
-    int characterChoice = 0;
-    cin >> characterChoice;
+    while (window.isOpen() && currentState != GameState::Exit)
+    {
+        while (const auto event = window.pollEvent())
+        {
+            ImGui::SFML::ProcessEvent(window, *event);
+            if (event->is<sf::Event::Closed>()) currentState = GameState::Exit;
+        }
+        if (currentState == GameState::Exit) break;
 
+        ImGui::SFML::Update(window, clock.restart());
 
-    CharacterType characterType;
-    characterType = static_cast<CharacterType>(characterChoice);
-
-    switch (characterType) {
-        case CharacterType::Warrior:
-            cout << "\nТы выбрал Воина — сталь и отвага станут твоей опорой.\n";
-            player.Create(make_unique<Warrior>());
+        switch (currentState)
+        {
+        case GameState::MainMenu:
+            ImGui::Begin("Main menu");
+            ImGui::Text("Abracadabra");
+            ImGui::Separator();
+            if (const NPC* hero = player.PeekCharacter())
+                ImGui::Text("Current hero: %s (%s)", hero->GetName(), hero->GetClassName());
+            else
+                ImGui::Text("Current hero: none");
+            if (ImGui::Button("Create character")) currentState = GameState::CharacterCreation;
+            if (ImGui::Button("Story")) currentState = GameState::Story;
+            if (ImGui::Button("Character information")) currentState = GameState::CharacterInfo;
+            if (ImGui::Button("Exit")) currentState = GameState::Exit;
+            ImGui::End();
             break;
 
-        case CharacterType::Wizard:
-            cout << "\nТы выбрал Мага — знания и заклинания будут твоим оружием.\n";
-            player.Create(make_unique<Wizard>());
+        case GameState::CharacterCreation:
+            ImGui::Begin("Character creation");
+            ImGui::InputText("Name", heroName, sizeof(heroName));
+            ImGui::Combo("Class", &selectedClass, classes, 3);
+            ImGui::Combo("Equipment quality", &selectedQuality, qualities, 5);
+            if (ImGui::Button("Create"))
+            {
+                std::unique_ptr<NPC> newHero;
+                newHero = CreateCharacter(selectedClass, heroName);
+                if (newHero)
+                {
+                    newHero->SetEquipmentQuality(static_cast<WeaponQuality>(selectedQuality));
+                    player.Create(std::move(newHero));
+                    currentState = GameState::MainMenu;
+                }
+            }
+            if (ImGui::Button("Back")) currentState = GameState::MainMenu;
+            ImGui::End();
             break;
 
-        case CharacterType::Paladin:
-            cout << "\nТы выбрал Паладина — твой путь объединяет меч и магию.\n";
-            player.Create(make_unique<Paladin>());
+        case GameState::Story:
+            ImGui::Begin("Story");
+            ImGui::TextWrapped("Королевству угрожают существа из древнего леса.");
+            ImGui::TextWrapped("Создай героя, улучши экипировку и приготовься к путешествию.");
+            if (player.PeekCharacter())
+                ImGui::Text("Твой герой готов отправиться в путь.");
+            else
+                ImGui::Text("Сначала создай персонажа.");
+            if (ImGui::Button("Back")) currentState = GameState::MainMenu;
+            ImGui::End();
             break;
 
-        default:
-            cout << "Такого героя нет. Возвращайся позже!\n";
-            return 0;
+        case GameState::CharacterInfo:
+            ImGui::Begin("Character information");
+            if (NPC* hero = player.PeekCharacter())
+            {
+                ImGui::Text("Class: %s", hero->GetClassName());
+                ImGui::Text("Level: %d", hero->GetLevel());
+                ImGui::Text("Health: %u", hero->GetHealth());
+                ImGui::Text("Damage: %u", hero->GetDamage());
+                ImGui::Text("Armor: %u", hero->GetArmor());
+                ImGui::Text("Equipment quality: %s", QualityName(hero->GetEquipmentQuality()));
+
+                if (ImGui::Button("Level up"))
+                    hero->LvlUp();
+            }
+            else
+                ImGui::Text("Create a character first!");
+            if (ImGui::Button("Back")) currentState = GameState::MainMenu;
+            ImGui::End();
+            break;
+
+        case GameState::Exit:
+            break;
+        }
+
+        window.clear(sf::Color(30, 30, 40));
+        ImGui::SFML::Render(window);
+        window.display();
     }
 
-    cout << "\nВыбери качество оружия:\n\n"
-         << "\t1 - Обычное\n\t2 - Необычное\n\t3 - Редкое\n"
-         << "\t4 - Эпическое\n\t5 - Легендарное\n\n"
-         << "Твой выбор: ";
-
-    int weaponChoice = 0;
-    cin >> weaponChoice;
-
-    WeaponQuality weaponQuality;
-    weaponQuality = static_cast<WeaponQuality>(weaponChoice);
-
-    cout << "\nСвойства выбранного оружия:\n";
-
-    switch (weaponQuality) {
-        case WeaponQuality::Common:
-            cout << "Обычное — надёжное оружие без дополнительных улучшений.\n";
-            break;
-        case WeaponQuality::Uncommon:
-            cout << "Необычное — +2 к урону и +1 к защите.\n";
-            break;
-        case WeaponQuality::Rare:
-            cout << "Редкое — +5 к урону, +3 к защите и +5% к шансу критического удара.\n";
-            break;
-        case WeaponQuality::Epic:
-            cout << "Эпическое — +10 к урону, +6 к защите и +10% к шансу критического удара.\n";
-            break;
-        case WeaponQuality::Legendary:
-            cout << "Легендарное — +20 к урону, +10 к защите и +15% к шансу критического удара.\n";
-            break;
-        default:
-            cout << "Такого качества оружия не существует.\n";
-            return 0;
-    }
-
-    // Для enum class числовой индекс получают явным преобразованием static_cast.
-    cout << "Индекс персонажа: " << static_cast<int>(characterType) << "\n";
-    cout << "Индекс качества оружия: " << static_cast<int>(weaponQuality) << "\n";
-
-    takeDamage(player.GetCharacter(), 5);
-
-    // vector<unique_ptr<Evil>> evils;
-    //
-    // evils.push_back(make_unique<Evil>());
-    // evils.push_back(make_unique<Evil>());
-    // evils.push_back(make_unique<Evil>("Кабанчик"));
-    // evils.push_back(make_unique<Evil>("Гнолл", 12));
-    // evils.push_back(make_unique<Evil>("Гнолл дробитель", 15, 20));
-    // evils.push_back(make_unique<Evil>("Дракон", 50, 100, 200));
-    //
-    // for (const auto &evil : evils)
-    // {
-    //     evil->GetInfo();
-    //     cout << endl;
-    // }
-
+    ImGui::SFML::Shutdown();
     return 0;
 }

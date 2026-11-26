@@ -13,6 +13,7 @@ private:
 public:
     void Create(unique_ptr<NPC> character);
     unique_ptr<NPC> GetCharacter();
+    NPC* PeekCharacter() const;
     void GetInfo();
 };
 

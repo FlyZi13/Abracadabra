@@ -20,6 +20,8 @@ public:
     void Create() override;
     void GetInfo() override;
     void SayDeath() override;
+    const char* GetClassName() const override;
+    void SetEquipmentQuality(WeaponQuality quality) override;
     void GetWeapon();
     void Recalculate();
 

@@ -9,12 +9,33 @@ void NPC::SayDeath() {
     cout << name << " погибает\n";
 }
 
-unsigned int NPC::GetDamage()   // геттер
+const char* NPC::GetClassName() const {
+    return "NPC";
+}
+
+const char* NPC::GetName() const {
+    return name.c_str();
+}
+
+void NPC::SetEquipmentQuality(WeaponQuality quality) {
+    equipmentQuality = quality;
+    damage += QualityBonus(quality);
+}
+
+WeaponQuality NPC::GetEquipmentQuality() const {
+    return equipmentQuality;
+}
+
+unsigned int NPC::GetDamage() const   // геттер
 {
     return damage;
 }
 
-unsigned int NPC::GetHealth() { return health; }
+unsigned int NPC::GetHealth() const { return health; }
+
+short NPC::GetLevel() const { return lvl; }
+
+unsigned int NPC::GetArmor() const { return armor; }
 
 void NPC::SetHealth(unsigned int health)   // сеттер
 {
