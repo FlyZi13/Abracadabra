@@ -76,3 +76,18 @@ void takeDamage(unique_ptr<NPC> npc, unsigned int damage) {
     npc->SayDeath();
 }
 
+bool NPC::operator<(const NPC &other) const {
+    return this->lvl< other.lvl;
+}
+
+bool NPC::operator>(const NPC &other) const {
+    return other < *this;
+}
+
+bool NPC::operator<=(const NPC &other) const {
+    return !(other < *this);
+}
+
+bool NPC::operator>=(const NPC &other) const {
+    return other < *this;
+}

@@ -1,5 +1,7 @@
 #include "Warrior.h"
 #include <iostream>
+#include <utility>
+#include "algorithm"
 
 using namespace std;
 
@@ -10,7 +12,7 @@ Warrior::Warrior() {
 }
 
 Warrior::Warrior(string name, unsigned int lvl) {
-    this->name = move(name);
+    this->name = std::move(name);
     for (size_t i = 0; i < lvl - 1; i++) {
         LvlUp();
     }
@@ -62,4 +64,11 @@ void Warrior::SetEquipmentQuality(WeaponQuality quality) {
         GetWeapon();
     weapons.front().quality = quality;
     NPC::SetEquipmentQuality(quality);
+}
+
+void Warrior::SortWeapons() {
+
+    std::sort(weapons.begin(), weapons.end());
+
+
 }

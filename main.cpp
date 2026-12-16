@@ -1,10 +1,12 @@
 #include "NPC.h"
 #include "CharacterFactory.h"
 #include "Player.h"
+#include "Weapon.h"
 #include "WeaponQuality.h"
 #include <SFML/Graphics.hpp>
 #include <imgui-SFML.h>
 #include <imgui.h>
+#include <iostream>
 #include <memory>
 
 enum class GameState { MainMenu, CharacterCreation, Story, CharacterInfo, Exit };
@@ -24,6 +26,30 @@ const char* QualityName(WeaponQuality quality)
 
 int main()
 {
+    // Weapon sword, axe;
+    // sword.name = "меч"; axe.name = "топор";
+    // sword.damage = 25; axe.damage = 25;
+    // sword.quality = WeaponQuality::Common; axe.quality = WeaponQuality::Common;
+    //
+    // if (sword == axe)
+    //     std::cout << "Одинаковое оружие" << std::endl;
+    // else
+    //     std::cout << "Разное оружие" << std::endl;
+    //
+    // if (axe > sword)
+    //     std::cout << "Одинаковое оружие" << std::endl;
+    // else
+    //     std::cout << "Разное оружие" << std::endl;
+    //
+    // if (sword > axe)
+    //     std::cout << "топор лучше чем меч" << std::endl;
+    // else
+    //     std::cout << "меч лучше чем топор" << std::endl;
+
+
+
+
+
     sf::RenderWindow window(sf::VideoMode({1000, 700}), "Abracadabra");
     window.setFramerateLimit(60);
     if (!ImGui::SFML::Init(window)) return 1;
@@ -35,7 +61,7 @@ int main()
         18.0f,
         nullptr,
         io.Fonts->GetGlyphRangesCyrillic());
-    ImGui::SFML::UpdateFontTexture();
+    (void)ImGui::SFML::UpdateFontTexture();
 
     Player player;
     GameState currentState = GameState::MainMenu;

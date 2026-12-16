@@ -37,6 +37,11 @@ public:
 
     friend void takeDamage(unique_ptr<NPC> npc, unsigned int damage);
 
+    bool operator<(const NPC& other) const;
+    bool operator>(const NPC& other) const;
+    bool operator<=(const NPC& other) const;
+    bool operator>=(const NPC& other) const;
+
     virtual ~NPC();
 };
 

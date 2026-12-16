@@ -12,7 +12,7 @@ Paladin::Paladin() {
 }
 
 Paladin::Paladin(string name) : Paladin() {
-    this->name = move(name);
+    this->name = std::move(name);
 }
 
 void Paladin::Create() {

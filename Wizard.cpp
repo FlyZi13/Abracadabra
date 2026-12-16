@@ -1,5 +1,6 @@
 #include "Wizard.h"
 #include <iostream>
+#include <utility>
 
 using namespace std;
 
@@ -10,7 +11,7 @@ Wizard::Wizard() {
 }
 
 Wizard::Wizard(string name, unsigned int lvl) {
-    this->name = move(name);
+    this->name = std::move(name);
     for (size_t i = 0; i < lvl - 1; i++) {
         LvlUp();
     }

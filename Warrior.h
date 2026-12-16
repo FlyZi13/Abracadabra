@@ -24,8 +24,9 @@ public:
     void SetEquipmentQuality(WeaponQuality quality) override;
     void GetWeapon();
     void Recalculate();
-
     ~Warrior() override;
+
+    void SortWeapons();
 };
 
 #endif //ABRACADABRA_WARRIOR_H
