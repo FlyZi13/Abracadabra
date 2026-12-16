@@ -7,6 +7,8 @@
 
 using namespace std;
 
+class GameEvents;
+
 class NPC {
 protected:
     string name {"npc"};
@@ -32,7 +34,8 @@ public:
     const char* GetName() const;
     virtual void SetEquipmentQuality(WeaponQuality quality);
     WeaponQuality GetEquipmentQuality() const;
-    void LvlUp();
+    void LvlUp(GameEvents& events);
+
     void Recalculate();
 
     friend void takeDamage(unique_ptr<NPC> npc, unsigned int damage);

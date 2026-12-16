@@ -1,3 +1,5 @@
+#include <arm_neon.h>
+
 #include "NPC.h"
 #include "CharacterFactory.h"
 #include "Player.h"
@@ -8,6 +10,7 @@
 #include <imgui.h>
 #include <iostream>
 #include <memory>
+
 
 enum class GameState { MainMenu, CharacterCreation, Story, CharacterInfo, Exit };
 
@@ -26,6 +29,23 @@ const char* QualityName(WeaponQuality quality)
 
 int main()
 {
+    // GameLog log;
+    // GameStatistics statistics;
+    // IGameeEventListener& listener = log;
+    // listener.OnLvlUp("Arthur", 2);
+    //
+    // vector<IGameeEventListener*> listeners;
+    // listeners.push_back(&log);
+    // listeners.push_back(&statistics);
+    //
+    // for (IGameeEventListener* listener : listeners)
+    //     listener->OnLvlUp("Gena", 3);
+    //
+    // statistics.Show();
+
+
+
+
     // Weapon sword, axe;
     // sword.name = "меч"; axe.name = "топор";
     // sword.damage = 25; axe.damage = 25;

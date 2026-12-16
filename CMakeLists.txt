@@ -56,6 +56,17 @@ add_executable(Abracadabra main.cpp
         Wizard.h
         NPC.cpp
         NPC.h
+        IGameeEventListener.cpp
+        IGameeEventListener.h
+        IGameeEventListener.h
+        GameLog.h
+        GameLog.cpp
+        GameLog.cpp
+        GameStatistics.cpp
+        GameStatistics.h
+        GameStatistics.h
+        GameEvents.cpp
+        GameEvents.h
 )
 
 target_link_libraries(Abracadabra PRIVATE ImGui-SFML::ImGui-SFML)

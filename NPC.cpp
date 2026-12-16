@@ -1,6 +1,8 @@
 #include "NPC.h"
 #include <iostream>
 
+#include "GameEvents.h"
+
 using namespace std;
 
 NPC::~NPC() = default;
@@ -54,11 +56,19 @@ void NPC::Create()   // создать нпс нельзя поэтому он �
 {
 }
 
-void NPC::LvlUp() {
+
+//интерфейс - программный контракт определяющий операции,
+//доступные компонентам программы
+
+void NPC::LvlUp(GameEvents& events) {
     lvl += 1;
-    cout << name << " повысил уровень персонажа\n";
+    // cout << name << " повысил уровень персонажа\n";
     Recalculate();
+
+    events.NotifyLvlUp(name, lvl);
 }
+
+
 
 void NPC::Recalculate()   // кастомизировать для война и волшебника зависимости от интеллекта/силы
 {
