@@ -45,6 +45,7 @@ int main()
     //     std::cout << "топор лучше чем меч" << std::endl;
     // else
     //     std::cout << "меч лучше чем топор" << std::endl;
+    //
 
 
 
