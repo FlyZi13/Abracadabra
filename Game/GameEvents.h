@@ -2,7 +2,7 @@
 #define ABRACADABRA_GAMEEVENTS_H
 
 #include <vector>
-#include "IGameeEventListener.h"
+#include "Game/IGameeEventListener.h"
 
 class GameEvents {
 private:

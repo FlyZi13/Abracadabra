@@ -1,7 +1,4 @@
-#include "GameStatistics.h"
-#include <iostream>
-
-#include <iostream>
+#include "Game/GameStatistics.h"
 #include <iostream>
 
 void GameStatistics::OnLvlUp(const std::string&, int) {
@@ -11,4 +8,8 @@ void GameStatistics::OnLvlUp(const std::string&, int) {
 void GameStatistics::Show() const {
     std::cout << "Повышение уровня: " << LvlUps << '\n';
 
+}
+
+unsigned int GameStatistics::GetLvlUps() const {
+    return LvlUps;
 }

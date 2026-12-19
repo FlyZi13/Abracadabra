@@ -1,0 +1,6 @@
+#include "Game/GameLog.h"
+#include <iostream>
+
+void GameLog::OnLvlUp(const std::string &name, int lvl) {
+    std::cout << "[LOG] " << name << " достиг уровня " << lvl << '\n';
+}

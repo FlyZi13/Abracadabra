@@ -1,7 +1,7 @@
 #ifndef ABRACADABRA_GAMESTATISTICS_H
 #define ABRACADABRA_GAMESTATISTICS_H
 
-#include "IGameeEventListener.h"
+#include "Game/IGameeEventListener.h"
 
 class  GameStatistics : public IGameeEventListener {
 
@@ -11,6 +11,7 @@ private:
 public:
     void OnLvlUp(const std::string &name, int lvl) override;
     void Show() const;
+    unsigned int GetLvlUps() const;
 };
 
 
