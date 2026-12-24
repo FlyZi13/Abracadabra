@@ -6,6 +6,7 @@ enum class GameState {
     CharacterCreation,
     Story,
     CharacterInfo,
+    Battle,
     Exit
 };
 

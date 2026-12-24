@@ -16,7 +16,7 @@ protected:
 
 public:
     Warrior();
-    Warrior(string name, unsigned int lvl = 1);
+    Warrior(string name, unsigned int level = 1);
 
     void Create() override;
     void GetInfo() override;

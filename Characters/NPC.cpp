@@ -107,11 +107,17 @@ bool NPC::Load(std::istream& in) {
 
 // можно использовать даже private поля класса NPC, так как функция TakeDamage является дружественной к классу NPC
 // (Нарушает инкапсуляцию, но иногда это необходимо)
-void takeDamage(unique_ptr<NPC> npc, unsigned int damage) {
-    npc->health -= damage;
-    cout << "Вы получили " << damage << " единиц урона" << endl;
-    cout << "Текущее здоровье = " << npc->health << endl;
-    npc->SayDeath();
+void takeDamage(NPC& npc, unsigned int damage) {
+    if (npc.health == 0)
+        return;
+
+    unsigned int received = damage < npc.health ? damage : npc.health;
+    npc.health -= received;
+    cout << "Вы получили " << received << " единиц урона" << endl;
+    cout << "Текущее здоровье = " << npc.health << endl;
+
+    if (npc.health == 0)
+        npc.SayDeath();
 }
 
 bool NPC::operator==(const NPC &other) const {

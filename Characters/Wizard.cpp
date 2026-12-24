@@ -15,12 +15,10 @@ Wizard::Wizard() {
     armor = 10;
 }
 
-Wizard::Wizard(string name, unsigned int lvl) {
+Wizard::Wizard(string name, unsigned int level) : Wizard() {
     this->name = std::move(name);
-    for (size_t i = 0; i < lvl - 1; i++) {
+    for (unsigned int i = 1; i < level; ++i)
         LvlUp();
-    }
-    this->lvl = lvl;
 }
 
 void Wizard::Create() {

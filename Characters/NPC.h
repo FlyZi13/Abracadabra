@@ -43,7 +43,7 @@ public:
     virtual void Save(std::ostream& out) const;
     virtual bool Load(std::istream& in);
 
-    friend void takeDamage(unique_ptr<NPC> npc, unsigned int damage);
+    friend void takeDamage(NPC& npc, unsigned int damage);
 
     bool operator==(const NPC& other) const;
     bool operator!=(const NPC& other) const;
@@ -55,6 +55,6 @@ public:
     virtual ~NPC();
 };
 
-void takeDamage(unique_ptr<NPC> npc, unsigned int damage);
+void takeDamage(NPC& npc, unsigned int damage);
 
 #endif //ABRACADABRA_NPC_H

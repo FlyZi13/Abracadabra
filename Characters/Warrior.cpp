@@ -15,12 +15,10 @@ Warrior::Warrior() {
     armor = 15;
 }
 
-Warrior::Warrior(string name, unsigned int lvl) {
+Warrior::Warrior(string name, unsigned int level) : Warrior() {
     this->name = std::move(name);
-    for (size_t i = 0; i < lvl - 1; i++) {
+    for (unsigned int i = 1; i < level; ++i)
         LvlUp();
-    }
-    this->lvl = lvl;
 }
 
 void Warrior::Create() {
