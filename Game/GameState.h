@@ -2,6 +2,7 @@
 #define ABRACADABRA_GAMESTATE_H
 
 enum class GameState {
+    Title,
     MainMenu,
     CharacterCreation,
     Story,

@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
 #include "Game/Battle.h"
 #include "Characters/NPC.h"
 #include "Characters/CharacterFactory.h"
@@ -78,6 +81,86 @@ void ShowBattle(NPC& hero, Battle& battle, GameState& state, GameEvents& events)
     ImGui::End();
 }
 
+bool TitleButton(const char* label, ImU32 color, ImU32 hover, float scale, bool primary = false)
+{
+    ImGui::PushStyleColor(ImGuiCol_Button, color);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hover);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, color);
+    ImGui::PushStyleColor(ImGuiCol_Text, primary ? IM_COL32(35, 14, 25, 255) : IM_COL32(255, 241, 218, 255));
+    bool clicked = ImGui::Button(label, {-1, 56 * scale});
+    ImGui::PopStyleColor(4);
+    return clicked;
+}
+
+void ShowTitleScreen(Player& player, GameState& state, ImFont* titleFont, ImFont* buttonFont)
+{
+    static bool loadError = false;
+    const ImVec2 size = ImGui::GetIO().DisplaySize;
+    const float scale = std::min(size.x / 1000.f, size.y / 700.f);
+    if (scale <= 0) return;
+
+    const float x = size.x / 2;
+    const float y = size.y / 2;
+    const ImU32 gold = IM_COL32(255, 213, 122, 255);
+    auto* art = ImGui::GetBackgroundDrawList();
+    const char* title = "АБРАКАДАБРА";
+    float fontSize = 74 * scale;
+    float width = titleFont->CalcTextSizeA(fontSize, FLT_MAX, 0, title).x;
+    ImVec2 pos(x - width / 2, y - 224 * scale);
+    art->AddText(titleFont, fontSize, {pos.x + 2, pos.y + 4}, IM_COL32(19, 8, 32, 235), title);
+    art->AddText(titleFont, fontSize, pos, gold, title);
+
+    float top = y - 242 * scale;
+    art->AddLine({x - 176 * scale, top}, {x + 176 * scale, top}, gold, 2 * scale);
+    for (int i = 0; i < 8; ++i)
+    {
+        float angle = i * 0.785398f;
+        float radius = (i % 2 ? 15 : 25) * scale;
+        art->AddTriangleFilled({x - 4 * scale * std::sin(angle), top + 4 * scale * std::cos(angle)},
+                               {x + 4 * scale * std::sin(angle), top - 4 * scale * std::cos(angle)},
+                               {x + radius * std::cos(angle), top + radius * std::sin(angle)}, gold);
+    }
+
+    ImGui::SetNextWindowPos({x, y + 34 * scale}, ImGuiCond_Always, {0.5f, 0.5f});
+    ImGui::SetNextWindowSize({400 * scale, 268 * scale});
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {25 * scale, 35 * scale});
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0, 15 * scale});
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 20 * scale);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2 * scale);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 10 * scale);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(32, 11, 40, 249));
+    ImGui::PushStyleColor(ImGuiCol_Border, gold);
+    ImGui::Begin("##TitleScreen", nullptr, ImGuiWindowFlags_NoDecoration |
+                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::PushFont(buttonFont);
+    ImGui::SetWindowFontScale(scale);
+    if (TitleButton("Новая игра", IM_COL32(247, 181, 65, 255), IM_COL32(255, 211, 110, 255), scale, true))
+    {
+        loadError = false;
+        state = GameState::CharacterCreation;
+    }
+    if (TitleButton("Загрузить игру", IM_COL32(87, 43, 86, 255), IM_COL32(127, 69, 122, 255), scale))
+    {
+        loadError = !player.Load("save.txt");
+        if (!loadError) state = GameState::MainMenu;
+    }
+    if (TitleButton("Выход", IM_COL32(128, 40, 55, 255), IM_COL32(175, 58, 72, 255), scale))
+        state = GameState::Exit;
+    ImGui::PopFont();
+    ImGui::End();
+    ImGui::PopStyleColor(2);
+    ImGui::PopStyleVar(5);
+
+    if (loadError)
+    {
+        const char* error = "Сохранение не найдено или повреждено";
+        float w = ImGui::CalcTextSize(error).x;
+        float line = y + 185 * scale;
+        art->AddRectFilled({x - w / 2 - 12, line - 6}, {x + w / 2 + 12, line + 24}, IM_COL32(32, 11, 40, 245), 6);
+        art->AddText({x - w / 2, line}, gold, error);
+    }
+}
+
 void ShowMainMenu(Player& player, GameState& currentState, Battle& battle)
 {
     static std::string statusMessage;
@@ -118,6 +201,7 @@ void ShowMainMenu(Player& player, GameState& currentState, Battle& battle)
     if (ImGui::Button("Загрузить персонажа"))
         statusMessage = player.Load("save.txt") ? "Персонаж загружен" : "Не удалось загрузить: файл отсутствует или повреждён";
     if (!statusMessage.empty()) ImGui::TextUnformatted(statusMessage.c_str());
+    if (ImGui::Button("На главный экран")) currentState = GameState::Title;
     if (ImGui::Button("Выход")) currentState = GameState::Exit;
     ImGui::End();
 }
@@ -144,7 +228,8 @@ void CreateHero(Player& player, GameState& currentState)
             currentState = GameState::MainMenu;
         }
     }
-    if (ImGui::Button("Назад")) currentState = GameState::MainMenu;
+    if (ImGui::Button("Назад"))
+        currentState = player.PeekCharacter() ? GameState::MainMenu : GameState::Title;
     ImGui::End();
 }
 
@@ -329,7 +414,14 @@ int main()
         18.0f,
         nullptr,
         io.Fonts->GetGlyphRangesCyrillic());
+    const char* georgia = "/System/Library/Fonts/Supplemental/Georgia.ttf";
+    ImFont* titleFont = io.Fonts->AddFontFromFileTTF(georgia, 74, nullptr, io.Fonts->GetGlyphRangesCyrillic());
+    ImFont* buttonFont = io.Fonts->AddFontFromFileTTF(georgia, 32, nullptr, io.Fonts->GetGlyphRangesCyrillic());
     (void)ImGui::SFML::UpdateFontTexture();
+
+    sf::Texture landscape;
+    auto backgroundPath = std::filesystem::path(__FILE__).parent_path() / "assets" / "forest.png";
+    bool hasBackground = landscape.loadFromFile(backgroundPath);
 
     Player player;
     Battle battle;
@@ -339,7 +431,7 @@ int main()
     gameEvents.Subscribe(gameLog);
     gameEvents.Subscribe(gameStatistics);
 
-    GameState currentState = GameState::MainMenu;
+    GameState currentState = GameState::Title;
     sf::Clock clock;
 
     while (window.isOpen() && currentState != GameState::Exit)
@@ -353,8 +445,28 @@ int main()
 
         ImGui::SFML::Update(window, clock.restart());
 
+        window.clear(sf::Color(30, 30, 40));
+        if (currentState == GameState::Title && hasBackground)
+        {
+            sf::Sprite background(landscape);
+            sf::Vector2f screen(window.getSize());
+            sf::Vector2f image(landscape.getSize());
+            float scale = std::max(screen.x / image.x, screen.y / image.y);
+            background.setScale({scale, scale});
+            background.setPosition((screen - image * scale) / 2.f);
+            if (screen.x > 0 && screen.y > 0)
+            {
+                window.setView(sf::View(screen / 2.f, screen));
+                window.draw(background);
+            }
+        }
+
         switch (currentState)
         {
+        case GameState::Title:
+            ShowTitleScreen(player, currentState, titleFont, buttonFont);
+            break;
+
         case GameState::MainMenu:
             ShowMainMenu(player, currentState, battle);
             break;
@@ -379,7 +491,6 @@ int main()
             break;
         }
 
-        window.clear(sf::Color(30, 30, 40));
         ImGui::SFML::Render(window);
         window.display();
     }
