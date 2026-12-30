@@ -1,57 +1,100 @@
 #include "Characters/NPC.h"
 #include <iostream>
+#include <limits>
+#include "Game/SaveData.h"
+#include <algorithm>
 #include <iomanip>
 #include <istream>
 #include <ostream>
 
-#include "Game/GameEvents.h"
+#include "Game/Events/GameEvents.h"
 
 using namespace std;
 
+static unsigned int LevelBonus(int level)
+{
+    return 1 + level / 10;
+}
+
+unsigned int NPC::GetMaxHealth() const
+{
+    unsigned int maximum = baseHealth;
+    for (int level = 2; level <= lvl; ++level)
+        maximum += LevelBonus(level);
+    return std::max(maximum, health);
+}
+
+void NPC::Heal(unsigned int amount)
+{
+    health += std::min(amount, GetMaxHealth() - health);
+}
+
+void NPC::TakeDamage(unsigned int amount)
+{
+    takeDamage(*this, amount);
+}
+
 NPC::~NPC() = default;
 
-void NPC::SayDeath() {
+void NPC::SayDeath()
+{
     cout << name << " погибает\n";
 }
 
-const char* NPC::GetClassName() const {
+const char* NPC::GetClassName() const
+{
     return "Персонаж";
 }
 
-CharacterClass NPC::GetCharacterClass() const {
+CharacterClass NPC::GetCharacterClass() const
+{
     return CharacterClass::Warrior;
 }
 
-const char* NPC::GetName() const {
+const char* NPC::GetName() const
+{
     return name.c_str();
 }
 
-void NPC::SetEquipmentQuality(WeaponQuality quality) {
+void NPC::SetEquipmentQuality(WeaponQuality quality)
+{
+    damage -= std::min(damage, QualityBonus(equipmentQuality));
     equipmentQuality = quality;
     damage += QualityBonus(quality);
 }
 
-WeaponQuality NPC::GetEquipmentQuality() const {
+WeaponQuality NPC::GetEquipmentQuality() const
+{
     return equipmentQuality;
 }
 
-unsigned int NPC::GetDamage() const   // геттер
+unsigned int NPC::GetDamage() const
 {
     return damage;
 }
 
-unsigned int NPC::GetHealth() const { return health; }
+unsigned int NPC::GetHealth() const
+{
+    return health;
+}
 
-short NPC::GetLevel() const { return lvl; }
+short NPC::GetLevel() const
+{
+    return lvl;
+}
 
-unsigned int NPC::GetArmor() const { return armor; }
+unsigned int NPC::GetArmor() const
+{
+    return armor;
+}
 
-void NPC::SetHealth(unsigned int health)   // сеттер
+void NPC::SetHealth(unsigned int health)
 {
     this->health = health;
 }
 
-void NPC::GetInfo() {
+void NPC::GetInfo()
+{
     cout << "Имя: " << name << endl;
     cout << "Здоровье: " << health << endl;
     cout << "Урон: " << damage << endl;
@@ -59,33 +102,34 @@ void NPC::GetInfo() {
     cout << "Броня: " << armor << endl;
 }
 
-void NPC::Create()   // создать нпс нельзя поэтому он виртуальный и весь класс тоже
+void NPC::Create() {}
+
+bool NPC::CanLevelUp() const
 {
+    return lvl < std::numeric_limits<short>::max();
 }
 
+void NPC::LvlUp(GameEvents* events)
+{
+    if (!CanLevelUp())
+        return;
+    ++lvl;
 
-//интерфейс - программный контракт определяющий операции,
-//доступные компонентам программы
-
-void NPC::LvlUp(GameEvents* events) {
-    lvl += 1;
-    // cout << name << " повысил уровень персонажа\n";
     Recalculate();
 
     if (events)
         events->NotifyLvlUp(name, lvl);
 }
 
-
-
-void NPC::Recalculate()   // кастомизировать для война и волшебника зависимости от интеллекта/силы
+void NPC::Recalculate()
 {
-    damage += (1 + lvl * 0.1);
-    health += (1 + lvl * 0.1);
-    armor += (1 + lvl * 0.1);
+    damage += LevelBonus(lvl);
+    health += LevelBonus(lvl);
+    armor += LevelBonus(lvl);
 }
 
-void NPC::Save(std::ostream& out) const {
+void NPC::Save(std::ostream& out) const
+{
     out << std::quoted(name) << '\n'
         << lvl << '\n'
         << health << '\n'
@@ -95,9 +139,11 @@ void NPC::Save(std::ostream& out) const {
         << isEnemy << '\n';
 }
 
-bool NPC::Load(std::istream& in) {
+bool NPC::Load(std::istream& in)
+{
     int quality = 0;
-    if (!(in >> std::quoted(name) >> lvl >> health >> damage >> armor >> quality >> isEnemy))
+    if (!(in >> std::quoted(name) >> lvl) || !ReadUnsigned(in, health) || !ReadUnsigned(in, damage) ||
+        !ReadUnsigned(in, armor) || !(in >> quality >> isEnemy))
         return false;
     if (lvl < 1 || quality < 0 || quality > 4)
         return false;
@@ -105,9 +151,8 @@ bool NPC::Load(std::istream& in) {
     return true;
 }
 
-// можно использовать даже private поля класса NPC, так как функция TakeDamage является дружественной к классу NPC
-// (Нарушает инкапсуляцию, но иногда это необходимо)
-void takeDamage(NPC& npc, unsigned int damage) {
+void takeDamage(NPC& npc, unsigned int damage)
+{
     if (npc.health == 0)
         return;
 
@@ -120,26 +165,32 @@ void takeDamage(NPC& npc, unsigned int damage) {
         npc.SayDeath();
 }
 
-bool NPC::operator==(const NPC &other) const {
+bool NPC::operator==(const NPC& other) const
+{
     return lvl == other.lvl;
 }
 
-bool NPC::operator!=(const NPC &other) const {
+bool NPC::operator!=(const NPC& other) const
+{
     return !(*this == other);
 }
 
-bool NPC::operator<(const NPC &other) const {
-    return this->lvl< other.lvl;
+bool NPC::operator<(const NPC& other) const
+{
+    return this->lvl < other.lvl;
 }
 
-bool NPC::operator>(const NPC &other) const {
+bool NPC::operator>(const NPC& other) const
+{
     return other < *this;
 }
 
-bool NPC::operator<=(const NPC &other) const {
+bool NPC::operator<=(const NPC& other) const
+{
     return !(other < *this);
 }
 
-bool NPC::operator>=(const NPC &other) const {
+bool NPC::operator>=(const NPC& other) const
+{
     return !(*this < other);
 }

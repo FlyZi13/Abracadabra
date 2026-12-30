@@ -7,9 +7,12 @@ std::unique_ptr<NPC> CreateCharacter(CharacterClass characterClass, const std::s
 {
     switch (characterClass)
     {
-    case CharacterClass::Warrior: return std::make_unique<Warrior>(name);
-    case CharacterClass::Wizard: return std::make_unique<Wizard>(name);
-    case CharacterClass::Paladin: return std::make_unique<Paladin>(name);
+    case CharacterClass::Warrior:
+        return std::make_unique<Warrior>(name);
+    case CharacterClass::Wizard:
+        return std::make_unique<Wizard>(name);
+    case CharacterClass::Paladin:
+        return std::make_unique<Paladin>(name);
     }
     return nullptr;
 }

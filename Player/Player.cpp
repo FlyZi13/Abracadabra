@@ -5,23 +5,29 @@
 
 using namespace std;
 
-void Player::Create(unique_ptr<NPC> character) {
+void Player::Create(unique_ptr<NPC> character)
+{
     currentCharacter = std::move(character);
 }
 
-unique_ptr<NPC> Player::GetCharacter() {
+unique_ptr<NPC> Player::GetCharacter()
+{
     return std::move(currentCharacter);
 }
 
-NPC* Player::PeekCharacter() const {
+NPC* Player::PeekCharacter() const
+{
     return currentCharacter.get();
 }
 
-void Player::GetInfo() {
-    currentCharacter->GetInfo();
+void Player::GetInfo()
+{
+    if (currentCharacter)
+        currentCharacter->GetInfo();
 }
 
-bool Player::Save(const std::string& filename) const {
+bool Player::Save(const std::string& filename) const
+{
     if (!currentCharacter)
         return false;
 
@@ -29,14 +35,14 @@ bool Player::Save(const std::string& filename) const {
     if (!file)
         return false;
 
-    file << "ABRACADABRA_SAVE_V1\n"
-         << static_cast<int>(currentCharacter->GetCharacterClass()) << '\n';
+    file << "ABRACADABRA_SAVE_V1\n" << static_cast<int>(currentCharacter->GetCharacterClass()) << '\n';
     currentCharacter->Save(file);
     file.close();
     return static_cast<bool>(file);
 }
 
-bool Player::Load(const std::string& filename) {
+bool Player::Load(const std::string& filename)
+{
     std::ifstream file(filename);
     if (!file)
         return false;

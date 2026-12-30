@@ -1,5 +1,4 @@
-#ifndef ABRACADABRA_PLAYER_H
-#define ABRACADABRA_PLAYER_H
+#pragma once
 
 #include "Characters/NPC.h"
 #include <memory>
@@ -7,9 +6,10 @@
 
 using namespace std;
 
-class Player {
+class Player
+{
 private:
-    unique_ptr<NPC> currentCharacter {nullptr};
+    unique_ptr<NPC> currentCharacter{nullptr};
 
 public:
     void Create(unique_ptr<NPC> character);
@@ -19,5 +19,3 @@ public:
     bool Save(const std::string& filename) const;
     bool Load(const std::string& filename);
 };
-
-#endif //ABRACADABRA_PLAYER_H

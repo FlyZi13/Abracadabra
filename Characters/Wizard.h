@@ -1,5 +1,4 @@
-#ifndef ABRACADABRA_WIZARD_H
-#define ABRACADABRA_WIZARD_H
+#pragma once
 
 #include "Characters/NPC.h"
 #include "Items/Spell.h"
@@ -9,9 +8,10 @@
 
 using namespace std;
 
-class Wizard : virtual public NPC {
+class Wizard : virtual public NPC
+{
 protected:
-    short intellect {29};
+    short intellect{29};
     vector<Spell> spells;
 
 public:
@@ -40,5 +40,3 @@ protected:
     void SaveWizard(std::ostream& out) const;
     bool LoadWizard(std::istream& in);
 };
-
-#endif //ABRACADABRA_WIZARD_H

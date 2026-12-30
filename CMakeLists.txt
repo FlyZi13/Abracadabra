@@ -37,8 +37,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(imgui-sfml)
 
-add_executable(Abracadabra
-        main.cpp
+add_library(GameLogic STATIC
         Characters/CharacterFactory.cpp
         Characters/Evil.cpp
         Characters/NPC.cpp
@@ -48,15 +47,32 @@ add_executable(Abracadabra
         Items/Spell.cpp
         Items/Weapon.cpp
         Player/Player.cpp
-        Game/GameEvents.cpp
-        Game/GameLog.cpp
-        Game/GameStatistics.cpp
-        Game/IGameeEventListener.cpp
-        Game/GameState.h
+        Game/Events/GameEvents.cpp
+        Game/Events/GameLog.cpp
+        Game/Events/GameStatistics.cpp
+        Game/Battle.cpp
+)
+target_include_directories(GameLogic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(Abracadabra
+        main.cpp
+        Game/Game.cpp
+        UI/TitleScreen.cpp
+        UI/MainMenu.cpp
+        UI/CharacterCreation.cpp
+        UI/CharacterInfo.cpp
+        UI/StoryScreen.cpp
+        UI/BattleScreen.cpp
 )
 
-target_include_directories(Abracadabra PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(Abracadabra PRIVATE ImGui-SFML::ImGui-SFML)
+target_link_libraries(Abracadabra PRIVATE GameLogic ImGui-SFML::ImGui-SFML)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(GameTests Tests/GameTests.cpp)
+    target_link_libraries(GameTests PRIVATE GameLogic)
+    add_test(NAME GameTests COMMAND GameTests)
+endif()
 
 add_executable(SceneEditor
         SceneEditor/src/main.cpp

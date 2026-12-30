@@ -1,5 +1,4 @@
-#ifndef ABRACADABRA_NPC_H
-#define ABRACADABRA_NPC_H
+#pragma once
 
 #include <memory>
 #include <iosfwd>
@@ -11,14 +10,16 @@ using namespace std;
 
 class GameEvents;
 
-class NPC {
+class NPC
+{
 protected:
-    string name {"Персонаж"};
-    unsigned int damage {2};
-    unsigned int health {10};
+    string name{"Персонаж"};
+    unsigned int damage{2};
+    unsigned int baseHealth = 10;
+    unsigned int health = baseHealth;
     short lvl = 1;
     unsigned int armor = 5;
-    WeaponQuality equipmentQuality {WeaponQuality::Common};
+    WeaponQuality equipmentQuality{WeaponQuality::Common};
 
 private:
     bool isEnemy = true;
@@ -26,6 +27,9 @@ private:
 public:
     unsigned int GetDamage() const;
     unsigned int GetHealth() const;
+    unsigned int GetMaxHealth() const;
+    void Heal(unsigned int amount);
+    void TakeDamage(unsigned int amount);
     short GetLevel() const;
     unsigned int GetArmor() const;
     void SetHealth(unsigned int health);
@@ -37,6 +41,7 @@ public:
     const char* GetName() const;
     virtual void SetEquipmentQuality(WeaponQuality quality);
     WeaponQuality GetEquipmentQuality() const;
+    bool CanLevelUp() const;
     void LvlUp(GameEvents* events = nullptr);
 
     void Recalculate();
@@ -56,5 +61,3 @@ public:
 };
 
 void takeDamage(NPC& npc, unsigned int damage);
-
-#endif //ABRACADABRA_NPC_H

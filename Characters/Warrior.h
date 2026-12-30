@@ -1,5 +1,4 @@
-#ifndef ABRACADABRA_WARRIOR_H
-#define ABRACADABRA_WARRIOR_H
+#pragma once
 
 #include "Characters/NPC.h"
 #include "Items/Weapon.h"
@@ -9,9 +8,10 @@
 
 using namespace std;
 
-class Warrior : virtual public NPC {
+class Warrior : virtual public NPC
+{
 protected:
-    short strenght {21};
+    short strength{21};
     vector<Weapon> weapons;
 
 public:
@@ -39,5 +39,3 @@ protected:
     void SaveWarrior(std::ostream& out) const;
     bool LoadWarrior(std::istream& in);
 };
-
-#endif //ABRACADABRA_WARRIOR_H

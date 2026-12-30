@@ -1,5 +1,6 @@
-#ifndef ABRACADABRA_WEAPONQUALITY_H
-#define ABRACADABRA_WEAPONQUALITY_H
+#pragma once
+
+#include <iterator>
 
 enum class WeaponQuality
 {
@@ -10,17 +11,28 @@ enum class WeaponQuality
     Legendary
 };
 
+inline constexpr const char* qualityNames[] = {"Обычное", "Необычное", "Редкое", "Эпическое", "Легендарное"};
+
+inline const char* QualityName(WeaponQuality quality)
+{
+    auto index = static_cast<unsigned int>(quality);
+    return index < std::size(qualityNames) ? qualityNames[index] : "Неизвестно";
+}
+
 inline unsigned int QualityBonus(WeaponQuality quality)
 {
     switch (quality)
     {
-    case WeaponQuality::Uncommon: return 2;
-    case WeaponQuality::Rare: return 5;
-    case WeaponQuality::Epic: return 10;
-    case WeaponQuality::Legendary: return 20;
-    case WeaponQuality::Common: return 0;
+    case WeaponQuality::Uncommon:
+        return 2;
+    case WeaponQuality::Rare:
+        return 5;
+    case WeaponQuality::Epic:
+        return 10;
+    case WeaponQuality::Legendary:
+        return 20;
+    case WeaponQuality::Common:
+        return 0;
     }
     return 0;
 }
-
-#endif

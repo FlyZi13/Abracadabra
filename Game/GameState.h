@@ -1,7 +1,7 @@
-#ifndef ABRACADABRA_GAMESTATE_H
-#define ABRACADABRA_GAMESTATE_H
+#pragma once
 
-enum class GameState {
+enum class GameState
+{
     Title,
     MainMenu,
     CharacterCreation,
@@ -10,5 +10,3 @@ enum class GameState {
     Battle,
     Exit
 };
-
-#endif //ABRACADABRA_GAMESTATE_H

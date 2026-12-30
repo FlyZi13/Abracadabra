@@ -1,5 +1,4 @@
-#ifndef ABRACADABRA_PALADIN_H
-#define ABRACADABRA_PALADIN_H
+#pragma once
 
 #include "Characters/Warrior.h"
 #include "Characters/Wizard.h"
@@ -7,7 +6,8 @@
 
 using namespace std;
 
-class Paladin : public Warrior, public Wizard {
+class Paladin : public Warrior, public Wizard
+{
 public:
     Paladin();
     explicit Paladin(string name);
@@ -23,5 +23,3 @@ public:
 
     ~Paladin() override;
 };
-
-#endif //ABRACADABRA_PALADIN_H

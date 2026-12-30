@@ -1,12 +1,12 @@
-#ifndef ABRACADABRA_EVIL_H
-#define ABRACADABRA_EVIL_H
+#pragma once
 
 #include "Characters/NPC.h"
 #include <string>
 
 using namespace std;
 
-class Evil : public NPC {
+class Evil : public NPC
+{
 public:
     Evil();
     explicit Evil(string name);
@@ -16,5 +16,3 @@ public:
 
     ~Evil() override;
 };
-
-#endif //ABRACADABRA_EVIL_H

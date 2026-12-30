@@ -6,18 +6,22 @@
 
 using namespace std;
 
-Paladin::Paladin() {
+Paladin::Paladin()
+{
     intellect = 25;
-    strenght = 19;
-    health = 25;
+    strength = 19;
+    baseHealth = 25;
+    health = baseHealth;
     damage = 25;
 }
 
-Paladin::Paladin(string name) : Paladin() {
+Paladin::Paladin(string name) : Paladin()
+{
     this->name = std::move(name);
 }
 
-void Paladin::Create() {
+void Paladin::Create()
+{
     cout << "Вы создали Паладина\nЗадайте имя игрока: ";
     cin >> name;
 
@@ -26,24 +30,27 @@ void Paladin::Create() {
     GetWeapon();
 }
 
-void Paladin::GetInfo() {
+void Paladin::GetInfo()
+{
     NPC::GetInfo();
-    cout << "Сила: " << strenght << endl;
+    cout << "Сила: " << strength << endl;
     cout << "Интеллект: " << intellect << endl;
 }
 
-Paladin::~Paladin() {
-}
+Paladin::~Paladin() {}
 
-void Paladin::SayDeath() {
+void Paladin::SayDeath()
+{
     cout << name << " отправляется к праотцам\n";
 }
 
-const char* Paladin::GetClassName() const {
+const char* Paladin::GetClassName() const
+{
     return "Паладин";
 }
 
-void Paladin::SetEquipmentQuality(WeaponQuality quality) {
+void Paladin::SetEquipmentQuality(WeaponQuality quality)
+{
     if (weapons.empty())
         GetWeapon();
     if (spells.empty())
@@ -53,16 +60,19 @@ void Paladin::SetEquipmentQuality(WeaponQuality quality) {
     NPC::SetEquipmentQuality(quality);
 }
 
-CharacterClass Paladin::GetCharacterClass() const {
+CharacterClass Paladin::GetCharacterClass() const
+{
     return CharacterClass::Paladin;
 }
 
-void Paladin::Save(std::ostream& out) const {
+void Paladin::Save(std::ostream& out) const
+{
     NPC::Save(out);
     SaveWarrior(out);
     SaveWizard(out);
 }
 
-bool Paladin::Load(std::istream& in) {
+bool Paladin::Load(std::istream& in)
+{
     return NPC::Load(in) && LoadWarrior(in) && LoadWizard(in);
 }

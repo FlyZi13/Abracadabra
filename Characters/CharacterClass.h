@@ -1,10 +1,10 @@
-#ifndef ABRACADABRA_CHARACTERCLASS_H
-#define ABRACADABRA_CHARACTERCLASS_H
+#pragma once
 
-enum class CharacterClass {
+enum class CharacterClass
+{
     Warrior,
     Wizard,
     Paladin
 };
 
-#endif // ABRACADABRA_CHARACTERCLASS_H
+inline constexpr const char* classNames[] = {"Воин", "Волшебник", "Паладин"};
